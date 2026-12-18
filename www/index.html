@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ยืม–คืนอุปกรณ์กีฬา</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --success: #16a34a;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      padding-bottom: 40px;
+    }
+    header {
+      background: var(--primary);
+      color: white;
+      padding: 16px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    header h1 { margin: 0; font-size: 1.25rem; }
+    .container { padding: 16px; max-width: 600px; margin: 0 auto; }
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .form-group { margin-bottom: 12px; }
+    label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 1rem;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--primary); }
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: white;
+    }
+    .btn-primary { background: var(--primary); }
+    .btn-success { background: var(--success); padding: 6px 12px; font-size: 0.85rem; width: auto; }
+    .btn-danger { background: var(--danger); padding: 6px 12px; font-size: 0.85rem; width: auto; }
+    .stats {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat-box {
+      flex: 1;
+      background: var(--card);
+      padding: 12px;
+      border-radius: 10px;
+      text-align: center;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .stat-box h3 { margin: 0; font-size: 1.5rem; color: var(--primary); }
+    .stat-box p { margin: 4px 0 0; font-size: 0.8rem; color: var(--muted); }
+    .record-item {
+      border-bottom: 1px solid #e2e8f0;
+      padding: 12px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .record-item:last-child { border-bottom: none; }
+    .record-info h4 { margin: 0 0 4px; font-size: 1rem; }
+    .record-info p { margin: 0; font-size: 0.85rem; color: var(--muted); }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+    .badge-borrowed { background: #fef3c7; color: var(--warning); }
+    .badge-returned { background: #dcfce7; color: var(--success); }
+    .actions { display: flex; flex-direction: column; gap: 6px; }
+    .empty { text-align: center; color: var(--muted); padding: 20px 0; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>⚽ ระบบยืม–คืนอุปกรณ์กีฬา</h1>
+  </header>
+
+  <div class="container">
+    <div class="stats">
+      <div class="stat-box">
+        <h3 id="statBorrowed">0</h3>
+        <p>กำลังยืม</p>
+      </div>
+      <div class="stat-box">
+        <h3 id="statReturned" style="color: var(--success);">0</h3>
+        <p>คืนแล้ว</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0; font-size:1.1rem;">📝 บันทึกการยืมใหม่</h2>
+      <form id="borrowForm">
+        <div class="form-group">
+          <label>ชื่อผู้ยืม / ห้องเรียน</label>
+          <input type="text" id="borrowerName" placeholder="เช่น นายสมชาย (ม.5/1)" required />
+        </div>
+        <div class="form-group">
+          <label>อุปกรณ์กีฬา</label>
+          <select id="equipment" required>
+            <option value="ลูกฟุตบอล">ลูกฟุตบอล</option>
+            <option value="ลูกบาสเกตบอล">ลูกบาสเกตบอล</option>
+            <option value="ลูกวอลเลย์บอล">ลูกวอลเลย์บอล</option>
+            <option value="ไม้แบดมินตัน">ไม้แบดมินตัน</option>
+            <option value="ลูกตะกร้อ">ลูกตะกร้อ</option>
+            <option value="ไม้ปิงปอง">ไม้ปิงปอง</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>จำนวน</label>
+          <input type="number" id="quantity" min="1" value="1" required />
+        </div>
+        <button type="submit" class="btn-primary">บันทึกการยืม</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0; font-size:1.1rem;">📋 รายการยืม–คืน</h2>
+      <div id="recordList"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'sportborrow_app24_data';
+    let records = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+
+    const form = document.getElementById('borrowForm');
+    const recordList = document.getElementById('recordList');
+    const statBorrowed = document.getElementById('statBorrowed');
+    const statReturned = document.getElementById('statReturned');
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      render();
+    }
+
+    function formatDate(isoString) {
+      const d = new Date(isoString);
+      return d.toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' });
+    }
+
+    function render() {
+      const borrowedCount = records.filter(r => r.status === 'borrowed').length;
+      const returnedCount = records.filter(r => r.status === 'returned').length;
+      statBorrowed.textContent = borrowedCount;
+      statReturned.textContent = returnedCount;
+
+      if (records.length === 0) {
+        recordList.innerHTML = '<div class="empty">ยังไม่มีรายการยืม–คืน</div>';
+        return;
+      }
+
+      recordList.innerHTML = records.map(r => `
+        <div class="record-item">
+          <div class="record-info">
+            <h4>${r.equipment} (${r.quantity} ชิ้น)</h4>
+            <p>ผู้ยืม: ${r.borrowerName}</p>
+            <p>ยืมเมื่อ: ${formatDate(r.borrowedAt)}</p>
+            ${r.returnedAt ? `<p>คืนเมื่อ: ${formatDate(r.returnedAt)}</p>` : ''}
+            <span class="badge ${r.status === 'borrowed' ? 'badge-borrowed' : 'badge-returned'}">
+              ${r.status === 'borrowed' ? 'กำลังยืม' : 'คืนแล้ว'}
+            </span>
+          </div>
+          <div class="actions">
+            ${r.status === 'borrowed'
+              ? `<button class="btn-success" onclick="returnItem('${r.id}')">คืนของ</button>`
+              : ''}
+            <button class="btn-danger" onclick="deleteItem('${r.id}')">ลบ</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const newRecord = {
+        id: Date.now().toString(),
+        borrowerName: document.getElementById('borrowerName').value.trim(),
+        equipment: document.getElementById('equipment').value,
+        quantity: parseInt(document.getElementById('quantity').value, 10) || 1,
+        status: 'borrowed',
+        borrowedAt: new Date().toISOString(),
+        returnedAt: null
+      };
+      records.unshift(newRecord);
+      form.reset();
+      document.getElementById('quantity').value = 1;
+      saveData();
+    });
+
+    window.returnItem = (id) => {
+      const idx = records.findIndex(r => r.id === id);
+      if (idx !== -1) {
+        records[idx].status = 'returned';
+        records[idx].returnedAt = new Date().toISOString();
+        saveData();
+      }
+    };
+
+    window.deleteItem = (id) => {
+      if (confirm('ต้องการลบรายการนี้ใช่หรือไม่?')) {
+        records = records.filter(r => r.id !== id);
+        saveData();
+      }
+    };
+
+    render();
+  </script>
+</body>
+</html>
